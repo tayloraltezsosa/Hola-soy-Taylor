@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>La Señal del Faro Negro</title>
+<style>
+body{
+font-family:Arial,sans-serif;
+max-width:900px;
+margin:auto;
+padding:20px;
+background:#111;
+color:#eee;
+}
+.box{
+background:#1e1e1e;
+padding:20px;
+border-radius:18px;
+margin-bottom:20px;
+}
+button{
+padding:12px 18px;
+margin:8px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+}
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:8px;
+margin-bottom:12px;
+border-radius:10px;
+}
+.comment{
+padding:12px;
+background:#2b2b2b;
+margin-top:10px;
+border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<h1>La Señal del Faro Negro</h1>
+
+<div class="box">
+<p id="story">
+Caminas por una playa vacía. Encuentras una radio enterrada en la arena.
+De pronto suena una voz:
+"No vengas al faro..."
+¿Qué haces?
+</p>
+
+<div id="choices">
+<button onclick="choice(1)">Ir al faro</button>
+<button onclick="choice(2)">Seguir la señal</button>
+<button onclick="choice(3)">Apagar la radio</button>
+</div>
+</div>
+
+<div class="box">
+<h2>Comentarios (visibles para quienes usen este navegador)</h2>
+<input id="name" placeholder="Tu nombre">
+<textarea id="commentText" placeholder="Escribe tu comentario o teoría..."></textarea>
+<button onclick="addComment()">Publicar comentario</button>
+<div id="comments"></div>
+</div>
+
+<script>
+function choice(n){
+const story=document.getElementById('story');
+const choices=document.getElementById('choices');
+
+if(n===1){
+story.innerHTML=`
+Llegas al faro. Una puerta oxidada se abre sola.
+Dentro escuchas golpes.
+¿Qué haces ahora?
+`;
+choices.innerHTML=`
+<button onclick="ending('abres')">Abrir la puerta</button>
+<button onclick="ending('escapas')">Escapar</button>
+`;
+}
+
+if(n===2){
+story.innerHTML=`
+La señal te guía a un túnel.
+Hay mensajes en la pared:
+"Los comentarios contienen pistas."
+Has encontrado una ruta secreta.
+`;
+choices.innerHTML=`<button onclick="restart()">Reiniciar historia</button>`;
+}
+
+if(n===3){
+story.innerHTML=`
+Apagas la radio.
+Silencio.
+La pantalla muestra:
+FINAL SECRETO: La señal eras tú.
+`;
+choices.innerHTML=`<button onclick="restart()">Reiniciar historia</button>`;
+}
+}
+
+function ending(type){
+const story=document.getElementById('story');
+const choices=document.getElementById('choices');
+
+if(type==='abres'){
+story.innerHTML='La puerta se abre. Hay otra radio diciendo tu nombre. FINAL OSCURO.';
+}
+
+if(type==='escapas'){
+story.innerHTML='Corres hacia la playa. Sobre la arena aparece: "Volverás". FINAL DE HUIDA.';
+}
+
+choices.innerHTML=`<button onclick="restart()">Reiniciar historia</button>`;
+}
+
+function restart(){
+location.reload();
+}
+
+function addComment(){
+let name=document.getElementById('name').value.trim();
+let text=document.getElementById('commentText').value.trim();
+
+if(!name || !text) return;
+
+let comments=JSON.parse(localStorage.getItem('comments')) || [];
+
+comments.unshift({
+name:name,
+text:text,
+date:new Date().toLocaleString()
+});
+
+localStorage.setItem('comments',JSON.stringify(comments));
+
+renderComments();
+
+document.getElementById('commentText').value='';
+}
+
+function renderComments(){
+let comments=JSON.parse(localStorage.getItem('comments')) || [];
+let box=document.getElementById('comments');
+box.innerHTML='';
+
+comments.forEach(c=>{
+box.innerHTML += `
+<div class="comment">
+<strong>${c.name}</strong><br>
+${c.text}<br>
+<small>${c.date}</small>
+</div>
+`;
+});
+}
+
+renderComments();
+</script>
+
+</body>
+</html>
