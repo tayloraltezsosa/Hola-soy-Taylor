@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Historia con comentarios, imágenes y audios</title>
+<style>
+body{font-family:Arial;max-width:900px;margin:auto;padding:20px;background:#111;color:#eee}
+.box{background:#1e1e1e;padding:18px;border-radius:18px;margin-bottom:18px}
+input,textarea{width:100%;padding:10px;margin:8px 0;border-radius:10px}
+button{padding:10px 16px;border:none;border-radius:10px;cursor:pointer}
+.post{background:#2a2a2a;padding:12px;border-radius:12px;margin-top:12px}
+img{max-width:100%;border-radius:12px;margin-top:8px}
+audio{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h1>La Señal del Faro Negro</h1>
+<p>La página guarda sola al salir y volver. Todo lo publicado aquí se guarda en este navegador.</p>
+</div>
+
+<div class="box">
+<h2>Publicar</h2>
+<input id="name" placeholder="Tu nombre">
+<textarea id="text" placeholder="Escribe un comentario"></textarea>
+
+<label>Subir imagen:</label>
+<input type="file" id="image" accept="image/*">
+
+<label>Subir audio:</label>
+<input type="file" id="audio" accept="audio/*">
+
+<button onclick="publishPost()">Publicar</button>
+</div>
+
+<div class="box">
+<h2>Publicaciones</h2>
+<div id="feed"></div>
+</div>
+
+<script>
+function toDataURL(file){
+ return new Promise(resolve=>{
+  if(!file){resolve(null);return;}
+  const r=new FileReader();
+  r.onload=e=>resolve(e.target.result);
+  r.readAsDataURL(file);
+ });
+}
+
+async function publishPost(){
+ const name=document.getElementById('name').value.trim()||'Anónimo';
+ const text=document.getElementById('text').value.trim();
+ const imageFile=document.getElementById('image').files[0];
+ const audioFile=document.getElementById('audio').files[0];
+
+ const imageData=await toDataURL(imageFile);
+ const audioData=await toDataURL(audioFile);
+
+ let posts=JSON.parse(localStorage.getItem('shared_posts_demo'))||[];
+ posts.unshift({name,text,imageData,audioData,date:new Date().toLocaleString()});
+ localStorage.setItem('shared_posts_demo',JSON.stringify(posts));
+
+ document.getElementById('text').value='';
+ document.getElementById('image').value='';
+ document.getElementById('audio').value='';
+
+ renderFeed();
+}
+
+function renderFeed(){
+ let posts=JSON.parse(localStorage.getItem('shared_posts_demo'))||[];
+ let feed=document.getElementById('feed');
+ feed.innerHTML='';
+ posts.forEach(p=>{
+  let html=`<div class='post'><b>${p.name}</b><br>${p.text||''}<br><small>${p.date}</small>`;
+  if(p.imageData) html+=`<img src='${p.imageData}'>`;
+  if(p.audioData) html+=`<audio controls src='${p.audioData}'></audio>`;
+  html+='</div>';
+  feed.innerHTML+=html;
+ });
+}
+
+window.addEventListener('beforeunload',()=>{
+ localStorage.setItem('autosave_visit','ok');
+});
+
+renderFeed();
+</script>
+
+</body>
+</html>
